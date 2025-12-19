@@ -138,6 +138,11 @@ func (em *workloadEndpointManager) PatchIPAllocationResults(ctx context.Context,
 				OwnerControllerName: podController.Name,
 			},
 		}
+		
+		isKubevirtVM := podController.APIVersion == kubevirtv1.SchemeGroupVersion.String() &&
+                  podController.Kind == constant.KindKubevirtVMI
+                isVirtinkVM := podController.APIVersion == constant.VirtinkAPIVersion &&
+                 podController.Kind == constant.KindVirtinkVM
 
 		// Do not set ownerReference for Endpoint when its corresponding Pod is
 		// controlled by StatefulSet/KubevirtVMI. Once the Pod of StatefulSet/KubevirtVMI is recreated,
@@ -146,7 +151,7 @@ func (em *workloadEndpointManager) PatchIPAllocationResults(ctx context.Context,
 		switch {
 		case em.enableStatefulSet && podController.APIVersion == appsv1.SchemeGroupVersion.String() && podController.Kind == constant.KindStatefulSet:
 			logger.Sugar().Infof("do not set OwnerReference for SpiderEndpoint '%s' since the pod top controller is %s", endpoint, podController.Kind)
-		case em.enableKubevirtStaticIP && podController.APIVersion == kubevirtv1.SchemeGroupVersion.String() && podController.Kind == constant.KindKubevirtVMI:
+		case em.enableKubevirtStaticIP && (isKubevirtVM || isVirtinkVM):
 			endpoint.Name = podController.Name
 			logger.Sugar().Infof("do not set OwnerReference for SpiderEndpoint '%s' since the pod top controller is %s", endpoint, podController.Kind)
 		default:

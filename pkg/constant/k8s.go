@@ -33,6 +33,8 @@ const (
 	KindCronJob     = "CronJob"
 	KindKubevirtVM  = "VirtualMachine"
 	KindKubevirtVMI = "VirtualMachineInstance"
+	KindVirtinkVM   = "VirtualMachine"
+	VirtinkAPIVersion = "virt.virtink.smartx.com/v1alpha1"
 	KindServiceCIDR = "ServiceCIDR"
 )
 
